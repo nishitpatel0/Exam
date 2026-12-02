@@ -1,0 +1,59 @@
+
+const express = require("express");
+const mongoose = require("mongoose");
+
+const app = express();
+
+app.use(express.json());
+
+// MongoDB Connection
+mongoose.connect("mongodb://127.0.0.1:27017/inventoryDB")
+    .then(() => console.log("MongoDB Connected"))
+    .catch(err => console.log(err));
+
+// Schema
+const inventorySchema = new mongoose.Schema({
+    productId: Number,
+    productName: String,
+    supplierName: String,
+    unitPrice: Number,
+    stockQuantity: Number
+});
+
+// Model
+const Inventory = mongoose.model("Inventory", inventorySchema);
+
+// POST - Add inventory
+app.post("/api/inventory", async (req, res) => {
+    try {
+        const product = new Inventory(req.body);
+        await product.save();
+
+        res.json({
+            message: "Product added successfully",
+            product: product
+        });
+    } catch (error) {
+        res.status(500).json({
+            message: "Error adding product"
+        });
+    }
+});
+
+// GET - Display all inventory
+app.get("/api/inventory", async (req, res) => {
+    try {
+        const products = await Inventory.find();
+
+        res.json(products);
+    } catch (error) {
+        res.status(500).json({
+            message: "Error fetching products"
+        });
+    }
+});
+
+// Start Server
+app.listen(3000, () => {
+    console.log("Server running on http://localhost:3000");
+});
