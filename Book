@@ -1,0 +1,83 @@
+
+const express = require("express");
+
+const app = express();
+
+app.use(express.json());
+
+let books = [
+    {
+        id: 1,
+        bookName: "JavaScript",
+        authorName: "John",
+        publication: "ABC Publication"
+    }
+];
+
+// GET - Display all books
+app.get("/books", (req, res) => {
+    res.json(books);
+});
+
+// POST - Add new book
+app.post("/books", (req, res) => {
+    const book = {
+        id: books.length + 1,
+        bookName: req.body.bookName,
+        authorName: req.body.authorName,
+        publication: req.body.publication
+    };
+
+    books.push(book);
+
+    res.json({
+        message: "Book added successfully",
+        book: book
+    });
+});
+
+// PUT - Update book
+app.put("/books/:id", (req, res) => {
+    const id = parseInt(req.params.id);
+
+    const book = books.find(b => b.id === id);
+
+    if (!book) {
+        return res.status(404).json({
+            message: "Book not found"
+        });
+    }
+
+    book.bookName = req.body.bookName;
+    book.authorName = req.body.authorName;
+    book.publication = req.body.publication;
+
+    res.json({
+        message: "Book updated successfully",
+        book: book
+    });
+});
+
+// DELETE - Delete book
+app.delete("/books/:id", (req, res) => {
+    const id = parseInt(req.params.id);
+
+    const index = books.findIndex(b => b.id === id);
+
+    if (index === -1) {
+        return res.status(404).json({
+            message: "Book not found"
+        });
+    }
+
+    const deletedBook = books.splice(index, 1);
+
+    res.json({
+        message: "Book deleted successfully",
+        book: deletedBook[0]
+    });
+});
+
+app.listen(3000, () => {
+    console.log("Server running on http://localhost:3000");
+});
